@@ -1,0 +1,27 @@
+- name: Inventory active ports and MACs
+  hosts: switches
+  gather_facts: false
+  collections:
+    - cisco.ios
+
+  tasks:
+
+    - name: Get active interfaces
+      cisco.ios.ios_command:
+        commands:
+          - show interfaces status | include connected
+      register: up_ports
+
+    - name: Get MAC table
+      cisco.ios.ios_command:
+        commands:
+          - show mac address-table dynamic
+      register: mac_table
+
+    - name: Show results
+      debug:
+        msg:
+          - "UP Interfaces:"
+          - "{{ up_ports.stdout_lines[0] }}"
+          - "MAC Table:"
+          - "{{ mac_table.stdout_lines[0] }}"

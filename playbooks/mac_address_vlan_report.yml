@@ -1,0 +1,90 @@
+- name: Collect DHCP Database table for specified VLANs
+  hosts: switches
+  gather_facts: false
+  collections:
+    - cisco.ios
+  vars:
+    vlan_list:
+      - 800
+      - 801
+      - 802
+      - 803
+  tasks:
+
+    - name: Get switch hostname
+      cisco.ios.ios_command:
+        commands:
+          - "show running-config | include ^hostname"
+      register: hostname_result
+
+    - name: Set hostname fact
+      set_fact:
+        switch_hostname: "{{ hostname_result.stdout[0].split()[1] }}"
+
+    - name: Retrieve DHCP table for each VLAN
+      cisco.ios.ios_command:
+        commands:
+          - "show ip dhcp snooping binding vlan {{ item }}  "
+      loop: "{{ vlan_list }}"
+      register: dhcp_tables
+
+    - name: Display DHCP tables
+      debug:
+        msg: |
+          ===== VLAN {{ item.item }} =====
+          {{ item.stdout[0] }}
+      loop: "{{ dhcp_tables.results }}"
+
+    - name: Build CSV lines
+      set_fact:
+        csv_lines: "{{ csv_lines | default(['switch,mac,ip,lease,type,vlan,port']) + vlan_entries }}"
+      vars:
+        vlan_entries: >-
+          {%- set result=[] -%}
+          {%- for line in item.stdout[0].split('\n') -%}
+          {%- set parts = line.split() -%}
+          {%- if parts | length >= 6 and ':' in parts[0] -%}
+          {%- set _ = result.append(
+          switch_hostname ~ ',' ~
+          parts[0] ~ ',' ~
+          parts[1] ~ ',' ~
+          parts[2] ~ ',' ~
+          parts[3] ~ ',' ~
+          parts[4] ~ ',' ~
+          parts[5]
+          ) -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ result }}
+      loop: "{{ dhcp_tables.results }}"
+
+
+    # - name: Save CSV
+    #   copy:
+    #     content: "{{ csv_lines | join('\n') }}"
+    #     dest: "/tmp/mac_vlan_report.csv"
+    #   delegate_to: report_server
+    #   run_once: true
+
+    - name: Générer le CSV localement sur AWX
+      copy:
+        content: "{{ csv_lines | join('\n') }}"
+        dest: "/tmp/mac_vlan_report_{{ switch_hostname }}.csv"
+      delegate_to: localhost
+      # run_once: true
+
+    # - name: Check CSV file
+    #   shell: cat /tmp/mac_vlan_report.csv
+    #   register: csv_content
+    #   delegate_to: localhost
+    #   run_once: true
+
+    - debug:
+        var: csv_content.stdout_lines
+
+    - name: Copier le CSV vers le serveur de collecte
+      ansible.builtin.shell: >
+        sshpass -p 'Maslakoul@Ouss1107'
+        scp -o StrictHostKeyChecking=no /tmp/mac_vlan_report_{{ switch_hostname }}.csv ux01311048a@10.179.19.81:/home/NIX.SAFRAN/ux01311048a/AUTOMATION/
+      delegate_to: localhost
+      # run_once: true

@@ -1,0 +1,9 @@
+collections:
+  - name: cisco.ios
+  - name: ansible.netcommon
+  - name: community.general
+  - name: community.windows
+  - name: kubernetes.core
+  - name: community.hashi_vault
+    version: 6.2.1
+  - name: community.postgresql

@@ -1,0 +1,78 @@
+all:
+  vars:
+    ansible_connection: network_cli
+    ansible_network_os: cisco.ios.ios
+    ansible_become: true
+    ansible_become_method: enable
+
+  children:
+    switches:
+      hosts:
+        S007-2MA0071-C-NS01-RACKA-C:
+          ansible_host: 10.170.2.101
+
+        S007-2MA0071-C-NS13-RACKM-C:
+          ansible_host: 10.170.2.113
+
+        SEP-MATMR1-SW12:
+          ansible_host: 10.170.2.52
+
+        SEP-MATMR1-SW13:
+          ansible_host: 10.170.2.53
+
+        SEP-MATMR1-SW14:
+          ansible_host: 10.170.2.54
+
+        SEP-MATMR1-SW15:
+          ansible_host: 10.170.2.55
+
+        S007-2MA0071-C-NS01:
+          ansible_host: 10.170.2.62
+
+        S007-2MA0071-C-NS10-RACKJ-C:
+          ansible_host: 10.170.2.110
+
+        S007-2MA0071-C-NS09-RACKI-C:
+          ansible_host: 10.170.2.109
+
+        # SEP-MATMR1-SF11:
+        #   ansible_host: 10.170.2.51
+
+        S007-2MA0071-C-NS08-RACKH-C:
+          ansible_host: 10.170.2.108
+
+        S007-2MA0071-C-NS07-RACKG-C:
+          ansible_host: 10.170.2.107
+
+        SEP-MATMR1-SW20:
+          ansible_host: 10.170.2.60
+
+        S007-2MA0071-C-NS06-RACKF-C:
+          ansible_host: 10.170.2.106
+
+        SEP-MATMR1-SW16:
+          ansible_host: 10.170.2.56
+
+        SEP-MATMR1-SW19:
+          ansible_host: 10.170.2.59
+
+        SEP-MATMR1-SW21:
+          ansible_host: 10.170.2.61
+
+        S007-2MA0071-C-NS04-RACKD-C:
+          ansible_host: 10.170.2.104
+
+        S007-2MA0071-C-NS03-RACKC-C:
+          ansible_host: 10.170.2.103
+
+        SEP-MATMR1-SW18:
+          ansible_host: 10.170.2.58
+
+        S007-2MA0071-C-NS02-RACKB-C:
+          ansible_host: 10.170.2.102
+
+        SEP-MATMR1-SW17:
+          ansible_host: 10.170.2.57
+
+        # SEP-MATMR1-SW01:
+        #   ansible_host: 10.170.2.40

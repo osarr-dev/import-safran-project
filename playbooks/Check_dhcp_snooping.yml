@@ -1,0 +1,48 @@
+- name: Check DHCP Snooping
+  hosts: switches
+  gather_facts: false
+
+  tasks:
+
+    - name: Get DHCP Snooping status
+      cisco.ios.ios_command:
+        commands:
+          - show ip dhcp snooping
+      register: dhcp_snoop
+
+    - name: Extract output
+      set_fact:
+        snooping_output: "{{ dhcp_snoop.stdout[0] }}"
+
+    - name: Check status
+      set_fact:
+        snooping_enabled: "{{ 'Switch DHCP snooping is enabled' in snooping_output }}"
+
+    - name: Display command output
+      debug:
+        var: snooping_output
+
+    - name: Extract VLAN list
+      set_fact:
+        snooping_vlans: >-
+          {{
+            snooping_output
+            | regex_search('following VLANs:\\s*([0-9,\\s-]+)', '\\1')
+            | first
+            | default('')
+          }}
+
+    - name: Check if VLAN 1 is configured
+      set_fact:
+        vlan1_present: >-
+          {{
+            '1' in (snooping_vlans.split(',') | map('trim') | list)
+          }}
+
+    - name: Report switches needing attention
+      debug:
+        msg: >
+          {{ inventory_hostname }}
+          - DHCP Snooping enabled={{ snooping_enabled }}
+          - VLAN1 configured={{ vlan1_present }}
+      when: not snooping_enabled or not vlan1_present

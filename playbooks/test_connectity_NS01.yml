@@ -1,0 +1,8 @@
+- hosts: S007-2MA0071-C-NS01
+  gather_facts: false
+
+  tasks:
+    - name: Test
+      cisco.ios.ios_command:
+        commands:
+          - show clock
